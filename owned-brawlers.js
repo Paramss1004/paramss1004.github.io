@@ -65,5 +65,7 @@ const ownedBrawlers = new Set([ "rosa",
 	"ash",
 	"kaze",
 	"kit",
-	"cord"
+	"cord",
+	"nori",
+	"sirius"
 ].map(normalize));
