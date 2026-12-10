@@ -154,19 +154,16 @@ function isOwned(name) {
 /* Renders a list of icon-label items with a tiny divider bar inserted
    wherever the class changes from one item to the next. */
 function withClassDividers(keys, renderFn) {
-    let html = "";
-    let lastClass = null;
-
-    keys.forEach((k, i) => {
+    const groups = new Map();
+    keys.forEach(k => {
         const cls = getClass(k);
-        if (i > 0 && cls !== lastClass) {
-            html += `<div class="class-divider"></div>`;
-        }
-        html += renderFn(k);
-        lastClass = cls;
+        if (!groups.has(cls)) groups.set(cls, []);
+        groups.get(cls).push(k);
     });
 
-    return html;
+    return [...groups.values()]
+        .map(group => `<div class="class-group">${group.map(k => renderFn(k)).join("")}</div>`)
+        .join("");
 }
 
 /* =========================
@@ -834,7 +831,7 @@ function updateTeamNote() {
         return;
     }
 
-    el.textContent = `⚔️ Enemies ${selectedBrawlers.length}/${MAX_ENEMIES} · 🤝 Allies ${selectedAllies.length}/${MAX_ALLIES}`;
+    el.textContent = `⚔️ Enemies ${selectedBrawlers.length}/${MAX_ENEMIES}`;
     el.style.display = "block";
 }
 
@@ -1164,7 +1161,7 @@ function handleAllyKeyDown(e) {
     }
 }
 
-function injectAllyUI() {
+/* function injectAllyUI() {
     if (document.getElementById("allyInput")) return;
 
     const topUI = document.getElementById("topUI");
@@ -1203,9 +1200,10 @@ function injectAllyUI() {
         shared.parentNode.insertBefore(panel, shared);
     }
 }
+*/
 
 /* Per-ally matchup vs the searched enemies, plus which classes your team
-   doesn't have yet (ranked by the same net score as Class Matchups). */
+   doesn't have yet (ranked by the same net score as Class Matchups).
 function renderAllyPanel(enemies) {
     const box = document.getElementById("allyPanel");
     if (!box) return;
@@ -1264,6 +1262,7 @@ function renderAllyPanel(enemies) {
         ${fillHtml}
     `;
 }
+*/
 
 /* =========================
    CLASS COUNTER SECTION
@@ -1332,7 +1331,7 @@ function findCounters() {
     const isTaken = c => selectedSet.has(c) || allySet.has(c);
 
     renderClassCounters(brawlers);
-    renderAllyPanel(brawlers);
+    // renderAllyPanel(brawlers);
 
     /* scoreMap tracks, per counter: how many searched brawlers it counters (freq),
        and exactly WHICH searched brawlers those are (sources). Only OWNED
@@ -1918,7 +1917,7 @@ window.addEventListener("load", () => {
     });
 
     loadSavedOwned();
-    injectAllyUI();
+    // injectAllyUI();
     injectOwnedUI();
     renderTagBrowseBar();
     updateDatabaseLabel();

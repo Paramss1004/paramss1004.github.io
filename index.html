@@ -43,7 +43,6 @@
 			<span class="browse-chip class-chip" onclick="browseClass('control')">🌀 Controllers</span>
 		</div>
 	</div>
-
 	<div class="section-divider"><span class="section-label">Tier List 📊</span></div>
 	<button id="tierListToggleBtn" class="tier-toggle-btn" onclick="toggleTierList()">Show Tier List</button>
 	<div id="tierListDisplay" class="tier-list-display" style="display:none;"></div>
@@ -51,8 +50,10 @@
 <div id="sortControls" class="sort-controls" style="display:none;">
     <button id="sortToggleBtn" onclick="toggleSortMode()">Sort by Class 🔰</button>
 </div>
-<div id="classCounters" class="shared-box" style="display:none;"></div>
-<div id="shared" class="shared-box" style="display:none;"></div>
+<div id="side">
+    <div id="classCounters" class="shared-box" style="display:none;"></div>
+    <div id="shared" class="shared-box" style="display:none;"></div>
+</div>
 <div id="result" class="result"></div>
 <button id="backBtn" class="back-btn" onclick="resetSearch()" style="display:none;">←-- Back</button>
 <script src="class-groups.js"></script>

@@ -1168,3 +1168,334 @@ input.owned-filter {
         width: 100%;
     }
 }
+
+/* =========================
+   QUALITY OF LIFE
+   Paste at the very bottom of your ORIGINAL style.css
+========================= */
+
+/* ---- Page ---- */
+:root { color-scheme: dark; }
+html { scroll-behavior: smooth; scrollbar-color: #555 transparent; }
+::selection { background: var(--accent); color: #0f0f0f; }
+button { font-family: inherit; }
+input { caret-color: var(--accent); }
+input::placeholder { color: #777; }
+
+/* ---- Clicking and tapping ---- */
+button, .clickable, .browse-chip, .icon-label, .owned-tile,
+.suggestions div, .name .img-wrap {
+    user-select: none;
+    touch-action: manipulation;
+    -webkit-tap-highlight-color: transparent;
+}
+
+button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(77,166,255,0.25); }
+
+.icon-label, .owned-tile, .mini-source-img { transition: transform 0.12s, opacity 0.12s, filter 0.12s; }
+.icon-label:hover, .owned-tile:hover, .name .img-wrap:hover { transform: translateY(-3px); }
+.icon-label:hover .brawler-img, .name .img-wrap:hover .brawler-img { filter: brightness(1.15); }
+.icon-label:active, .owned-tile:active, .browse-chip:active,
+.back-btn:active, .tier-toggle-btn:active, .owned-action-btn:active { transform: scale(0.96); }
+
+/* Faded picks become readable on hover */
+.icon-label.risky-pick:hover { opacity: 1; }
+.icon-label.risky-pick:hover .brawler-img,
+.icon-label.unowned-pick:hover .brawler-img { filter: none; opacity: 1; }
+
+/* ---- Search ---- */
+.suggestions {
+    z-index: 30;
+    max-height: 60vh;
+    overflow-y: auto;
+    box-shadow: 0 10px 24px rgba(0,0,0,0.6);
+}
+.suggestions div.active { box-shadow: inset 4px 0 var(--accent); }
+.suggestions .brawler-img { width: 52px; height: 44px; border-width: 3px; }
+.chips:empty { margin: 0; }
+.chip { animation: pop 0.15s ease-out; }
+.chip-remove { min-width: 28px; min-height: 28px; }
+.input-error { animation: shake 0.25s; }
+
+/* ---- Results ---- */
+#backBtn {
+    position: sticky;
+    bottom: 12px;
+    z-index: 40;
+    padding: 12px;
+    box-shadow: 0 4px 16px rgba(0,0,0,0.7);
+}
+
+@media (min-width: 481px) {
+    /* Searched brawler stays in view while scrolling a long row */
+    .name { position: sticky; top: 8px; align-self: start; }
+}
+
+.row:hover { border-color: var(--border); }
+.tiny-name { overflow-wrap: anywhere; }
+.matchup-header { flex-wrap: wrap; }
+.unowned-btn { min-height: 28px; }
+
+/* ---- Popups ---- */
+body:has(.info-modal[style*="flex"]) { overflow: hidden; }
+.info-modal { backdrop-filter: blur(3px); }
+.info-modal-box { overscroll-behavior: contain; max-height: 85vh; animation: pop 0.15s ease-out; }
+
+/* Close button stays visible while the popup scrolls */
+.info-modal-close {
+    position: sticky;
+    top: 0;
+    float: right;
+    z-index: 5;
+    width: 36px;
+    height: 36px;
+    margin: -16px -12px 0 8px;
+    background: var(--panel);
+    border-radius: 50%;
+}
+
+/* Keeps the warning badge clear of the Back button */
+.data-check-badge { bottom: 72px; }
+
+/* ---- Phones ---- */
+@media (max-width: 480px) {
+    body { padding: 12px; font-size: 18px; }
+    input { font-size: 18px; padding-block: 12px; }
+    .brawler-img { width: 68px; height: 56px; border-width: 4px; }
+    .icon-label, .owned-tile { width: 72px; }
+    .list { justify-content: center; padding: 8px 0 0; }
+    .browse-chip { padding: 8px 12px; }
+    .info-modal { padding: 8px; }
+}
+
+/* ---- Animations ---- */
+@keyframes pop { from { opacity: 0; transform: scale(0.95); } }
+@keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+
+@media (prefers-reduced-motion: reduce) {
+    html { scroll-behavior: auto; }
+    *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
+}
+
+/* =========================
+   BIG ICONS, NO NAMES
+   Paste at the very bottom of style.css
+========================= */
+:root { --img-w: 108px; --img-h: 90px; }
+
+.brawler-img { width: var(--img-w); height: var(--img-h); }
+.icon-label, .owned-tile { width: var(--img-w); margin: 3px; position: relative; }
+.mini-sources { max-width: var(--img-w); }
+.mini-source-img { width: 30px; height: 30px; }
+.chip { font-size: 18px; }
+.chip-img { width: 40px; height: 40px; }
+.suggestions .brawler-img { width: 66px; height: 55px; }
+
+.row { grid-template-columns: 166px 1fr; }
+.name .brawler-img, .profile-header .brawler-img { width: 132px; height: 110px; }
+
+.tier-row-icons .icon-label { width: 82px; }
+.tier-row-icons .brawler-img { width: 82px; height: 68px; }
+.info-modal-box.wide { width: min(1100px, 100%); max-width: 1100px; }
+
+/* ---- Names hidden, shown only on mouse hover ---- */
+.name .tiny-name { display: none; }
+
+.icon-label .tiny-name,
+.owned-tile .tiny-name {
+    position: absolute;
+    top: 0;
+    left: 0;
+    right: 0;
+    z-index: 5;
+    margin: 0;
+    padding: 3px 2px;
+    background: rgba(0,0,0,0.85);
+    border-radius: 5px;
+    font-size: 13px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+@media (hover: hover) {
+    .icon-label:hover .tiny-name,
+    .owned-tile:hover .tiny-name { opacity: 1; }
+}
+
+/* ---- Best / risky picks marked on the picture ---- */
+.icon-label.best-pick { background: none; }
+.icon-label.best-pick .brawler-img { box-shadow: 0 0 0 3px #ffd700, 0 0 14px #ffd700; }
+.icon-label.risky-pick .brawler-img { filter: grayscale(100%); }
+.icon-label.risky-pick:hover .brawler-img { filter: none; }
+.risky-badge { font-size: 22px; }
+.unowned-badge { font-size: 19px; }
+
+/* ---- Phones ---- */
+@media (max-width: 480px) {
+    :root { --img-w: 84px; --img-h: 70px; }
+    .brawler-img { width: var(--img-w); height: var(--img-h); }
+    .icon-label, .owned-tile { width: var(--img-w); }
+    .row { grid-template-columns: 1fr; }
+    .name .brawler-img, .profile-header .brawler-img { width: 100px; height: 82px; }
+    .tier-row-icons .icon-label { width: 64px; }
+    .tier-row-icons .brawler-img { width: 64px; height: 53px; }
+}
+
+/* =========================
+   SIDEBAR LAYOUT
+   Paste at the very bottom of style.css
+========================= */
+#side { display: none; }
+.matchup-header .shared-title { display: none; }   /* "Class Matchups" title */
+.matchup-header { justify-content: flex-end; margin-bottom: 8px; }
+
+body:has(#classCounters[style*="block"]) #side {
+    display: flex;
+    flex-direction: column;
+    gap: 10px;
+    width: 100%;
+}
+
+#side .shared-box { padding: 8px; box-shadow: none; }
+#side .class-matchup-detail { gap: 4px; }
+#side .shared-columns { gap: 4px; justify-content: center; }
+#side .class-divider { display: none; }
+#side .icon-label { width: 72px; margin: 1px; }
+#side .brawler-img { width: 72px; height: 60px; border-width: 3px; }
+#side .mini-sources { max-width: 72px; }
+#side .mini-source-img { width: 22px; height: 22px; }
+#side .tier-tag { font-size: 12px; }
+
+/* ---- Main counter rows: biggest thing on screen ---- */
+#result .list .icon-label { width: 132px; margin: 4px; }
+#result .list .brawler-img { width: 132px; height: 110px; }
+
+/* ---- Wide screens: sidebar floats on the right ---- */
+@media (min-width: 900px) {
+    body:has(#classCounters[style*="block"]) {
+        display: grid;
+        grid-template-columns: minmax(0, 1fr) 260px;
+        align-items: start;
+        align-content: start;
+        gap: 12px;
+        padding: 12px 12px 80px;
+    }
+
+    body:has(#classCounters[style*="block"]) #topUI { display: none; }
+
+    body:has(#classCounters[style*="block"]) #result {
+        grid-column: 1;
+        grid-row: 1;
+    }
+
+    body:has(#classCounters[style*="block"]) #side {
+        grid-column: 2;
+        grid-row: 1;
+        position: sticky;
+        top: 12px;
+        max-height: calc(100vh - 100px);
+        overflow-y: auto;
+    }
+
+    body:has(#classCounters[style*="block"]) #backBtn {
+        position: fixed;
+        left: 12px;
+        right: 12px;
+        bottom: 12px;
+        width: auto;
+    }
+}
+
+/* ---- Phones ---- */
+@media (max-width: 480px) {
+    #result .list .icon-label { width: 96px; margin: 2px; }
+    #result .list .brawler-img { width: 96px; height: 80px; }
+}
+
+.class-group {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: flex-start;
+    max-width: 100%;
+    padding-right: 10px;
+    margin-right: 6px;
+    border-right: 3px solid var(--soft-border);
+}
+.class-group:last-child { border-right: none; }
+#side .class-group { justify-content: center; border: none; padding: 0; margin: 0; }
+
+/* =========================
+   EDGE TO EDGE
+   Paste at the very bottom of style.css
+========================= */
+body { padding: 0; gap: 2px; }
+#topUI:not(.hidden) { padding: 6px; }
+
+/* ---- Pictures touch each other ---- */
+.icon-label, .owned-tile,
+#result .list .icon-label, #side .icon-label { margin: 0; }
+.shared-columns, .list, .tier-row-icons, .mini-sources,
+#side .shared-columns { gap: 0; }
+.class-group, #side .class-group { margin: 0; padding: 0; border: none; }
+.img-wrap { display: block; }
+.brawler-img { display: block; border-radius: 0; }
+.tier-tag { margin: 0; border-radius: 0; }
+.list { padding: 0; line-height: 1; }
+
+/* No lifting on hover, so neighbours don't overlap */
+.icon-label:hover, .owned-tile:hover, .name .img-wrap:hover { transform: none; }
+
+/* Gold marker drawn inside the picture */
+.icon-label.best-pick .brawler-img {
+    box-shadow: none;
+    outline: 4px solid #ffd700;
+    outline-offset: -8px;
+}
+
+/* Badges stay inside their own picture */
+.risky-badge, .info-btn { right: 0; bottom: 0; }
+.unowned-badge { left: 0; bottom: 0; }
+
+/* ---- Less empty space around boxes ---- */
+#result { gap: 0; }
+.row {
+    gap: 4px;
+    padding: 0;
+    border: none;
+    border-bottom: 4px solid var(--accent);
+    border-radius: 0;
+    grid-template-columns: 140px 1fr;
+}
+.name { padding: 0; border: none; }
+.name .img-wrap { display: inline-block; }
+.unowned-btn { margin: 2px 0 0; border-radius: 0; }
+
+.shared-box, #side .shared-box { padding: 2px; border-radius: 0; box-shadow: none; }
+.browse-results { margin: 0; }
+#backBtn { bottom: 0; border-radius: 0; }
+
+/* ---- Bigger counters ---- */
+#result .list .icon-label { width: 144px; }
+#result .list .brawler-img { width: 144px; height: 120px; }
+
+@media (min-width: 900px) {
+    body:has(#classCounters[style*="block"]) {
+        grid-template-columns: minmax(0, 1fr) 230px;
+        gap: 2px;
+        padding: 0 0 48px;
+    }
+    body:has(#classCounters[style*="block"]) #side {
+        top: 0;
+        gap: 2px;
+        max-height: calc(100vh - 48px);
+    }
+    body:has(#classCounters[style*="block"]) #backBtn { left: 0; right: 0; bottom: 0; }
+}
+
+@media (max-width: 480px) {
+    .row { grid-template-columns: 1fr; }
+    #result .list .icon-label { width: 25%; }
+    #result .list .brawler-img { width: 100%; height: 76px; }
+    #result .class-group { width: 100%; }
+}
