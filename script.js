@@ -1273,30 +1273,36 @@ function renderClassCounters(brawlers) {
     const box = document.getElementById("classCounters");
     if (!box) return;
 
-    const classesPresent = brawlers.map(getClass).filter(Boolean); // multiplicity kept on purpose
-
-    if (classesPresent.length === 0) {
+    const classes = brawlers.map(getClass).filter(Boolean);
+    if (classes.length === 0) {
         lastClassScores = {};
         box.style.display = "none";
         return;
     }
 
-    const scores = getClassCounterScores(classesPresent);
-    lastClassScores = scores; // feeds "score" sort mode elsewhere on the page
+    const scores = lastClassScores = getClassCounterScores(classes);
     const ranked = Object.keys(scores).sort((a, b) => scores[b] - scores[a]);
+
+    const group = (title, test) => {
+        const list = ranked.filter(c => test(scores[c]));
+        if (!list.length) return "";
+        return `<div class="matchup-group">
+            <div class="shared-title">${title}</div>
+            <div class="class-matchup-detail">${list.map(c => classPillWithNetScore(c, scores[c])).join("")}</div>
+        </div>`;
+    };
+
+    const open = window.matchMedia("(max-width: 600px)").matches ? "" : "open";
 
     box.style.display = "block";
     box.innerHTML = `
-        <div class="matchup-header">
-            <div class="shared-title">Class Matchups — Net Score</div>
-            <button class="matchup-sort-btn" onclick="toggleSortMode()">${sortModeLabel(sortMode)}</button>
-        </div>
-        <div class="class-matchup-grid">
-            <div class="class-matchup-detail">
-                ${ranked.map(cls => classPillWithNetScore(cls, scores[cls])).join("")}
-            </div>
-        </div>
-    `;
+        <button class="matchup-sort-btn" onclick="toggleSortMode()">${sortModeLabel(sortMode)}</button>
+        <details class="matchup-details" ${open}>
+            <summary>Class matchups</summary>
+            ${group("Strong", s => s > 0)}
+            ${group("Even", s => s === 0)}
+            ${group("Weak", s => s < 0)}
+        </details>`;
 }
 
 /* =========================

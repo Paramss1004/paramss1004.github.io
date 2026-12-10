@@ -1,1501 +1,435 @@
+/* ========== Tokens ========== */
 :root {
-    --ui-width: min(100%);
-
-    /* COLORS */
+    color-scheme: dark;
     --bg: #0f0f0f;
-    --panel: #161616;
-    --panel-hover: #1c1c1c;
-    --border: #555;
-    --soft-border: #333;
-
-    --text: #ffffff;
-    --text-dim: #bbb;
-
+    --surface: #161616;
+    --hover: #1c1c1c;
+    --line: #333;
+    --text: #ececee;
+    --muted: #8e9098;
     --accent: #4da6ff;
+    --good: #85c7a0;
+    --bad: #e0888a;
+    --gold: #e3c271;
+
+    --s1: 4px;
+    --s2: 8px;
+    --s3: 16px;
+    --s4: 32px;
+    
+    --fs-xs: 12px;
+    --fs-lg: 17px;
+    --fs-xl: 24px;
+    --medium: 500;
+    --bold: 600;
+    --control: 40px;
+
+    --radius: 8px;
+    --radius-lg: 10px;
+    --small: 13px;
+    --width: 880px;
+    --tile: 96px;        /* picture width */
+    --tile-gap: 4px;     /* 0 = pictures touch */
+    --ease: 0.16s ease;
 }
 
-/* =========================
-   GLOBAL RESET
-========================= */
-*, *::before, *::after {
-    box-sizing: border-box;
-}
+/* ========== Base ========== */
+*, *::before, *::after { box-sizing: border-box; }
 
-/* =========================
-   BASE
-========================= */
 body {
-    margin: 0;
-    font-family: Arial, sans-serif;
-    font-size: 26px;
-    background: var(--bg);
-    color: var(--text);
-
     display: flex;
     flex-direction: column;
     align-items: center;
-
-    padding: 24px;
-    gap: 16px;
-}
-
-/* =========================
-   HEADER
-========================= */
-#topUI {
-    max-height: 3000px;
-}
-
-#topUI.hidden {
-    opacity: 0;
-    transform: translateY(-10px);
-    pointer-events: none;
-    max-height: 0;
+    gap: var(--s3);
     margin: 0;
-    overflow: hidden;
-}
-
-#topUI,
-.shared-box,
-.row {
-    width: 100%;
-}
-
-/* =========================
-   INPUT
-========================= */
-.autocomplete-box {
-    position: relative;
-}
-
-.input-wrap {
-    position: relative;
-}
-
-.back-btn {
-    width: 100%;
-    background: var(--panel);
+    padding: var(--s4) var(--s3);
+    background: var(--bg);
     color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 8px 14px;
-    font-size: 16px;
+    font: 15px/1.5 Inter, system-ui, -apple-system, "Segoe UI", sans-serif;
+}
+
+body:has(.info-modal[style*="flex"]) { overflow: hidden; }
+
+#topUI, #result, #backBtn, #side { width: 100%; max-width: var(--width); }
+#backBtn { position: sticky; bottom: var(--s3); z-index: 40; }
+#topUI { max-height: 3000px; }
+#topUI.hidden { max-height: 0; overflow: hidden; opacity: 0; pointer-events: none; }
+
+/* ========== Controls ========== */
+button, input { font: inherit; color: inherit; }
+
+.back-btn, .tier-toggle-btn, .matchup-sort-btn, .owned-action-btn,
+.unowned-btn, .browse-chip, .data-check-badge {
+    padding: var(--s2) var(--s3);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font-size: var(--small);
     cursor: pointer;
-    transition: 0.15s ease;
+    transition: background var(--ease), border-color var(--ease);
 }
 
-.back-btn:hover {
-    background: var(--panel-hover);
-    border-color: var(--accent);
-}
+.back-btn:hover, .tier-toggle-btn:hover, .matchup-sort-btn:hover, .owned-action-btn:hover,
+.unowned-btn:hover, .browse-chip:hover, .data-check-badge:hover { background: var(--hover); border-color: #555; }
 
-.enter-btn {
-    position: absolute;
-    right: 10px;
-    top: 50%;
-    transform: translateY(-50%);
-    background: var(--accent);
-    color: #0f0f0f;
-    border: none;
-    border-radius: 6px;
-    width: 34px;
-    height: 34px;
-    font-size: 18px;
-    font-weight: bold;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: 0.15s ease;
-}
+.back-btn, .tier-toggle-btn, .matchup-sort-btn, .owned-action-btn, .browse-chip { min-height: var(--control); font-weight: var(--medium); }
 
-.enter-btn:hover {
-    background: #6bb8ff;
-}
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
 
 input {
     width: 100%;
-    padding: 16px 50px 16px 18px;
-    border: 1px solid var(--border);
-    background: #181818;
-    color: var(--text);
-    font-size: 28px;
-    border-radius: 8px;
+    padding: var(--s3) 56px var(--s3) var(--s3);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius);
+    font-size: var(--fs-lg);
+    transition: border-color var(--ease);
 }
 
-input:focus {
-    outline: none;
-    border-color: #888;
-    box-shadow: 0 0 0 2px rgba(255,255,255,0.08);
-}
+input:focus { outline: none; border-color: var(--accent); box-shadow: 0 0 0 3px rgb(77 166 255 / 0.18); }
+input::placeholder { color: var(--muted); }
 
-/* =========================
-   AUTOCOMPLETE
-========================= */
-.suggestions {
-    display: none; /* shown via JS only when there are actual matches */
+/* ========== Search ========== */
+.autocomplete-box, .input-wrap { position: relative; }
+
+.enter-btn {
     position: absolute;
-    width: 100%;
-    background: var(--panel);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    overflow: hidden;
-    z-index: 10;
-    margin-top: 4px;
-}
-
-.suggestions div {
-    padding: 12px;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    gap: 10px;
-}
-
-.suggestions div:hover,
-.suggestions div.active {
-    background: #4a4a4a;
-}
-
-.shared-title {
-    font-size: 15px;
-    color: var(--text-dim);
-    margin-bottom: 8px;
-}
-
-.input-error {
-    display: none;
-    color: #ff6666;
-    font-size: 14px;
-    margin-top: 6px;
-    text-align: left;
-}
-
-/* =========================
-   SECTION DIVIDERS (used above the database search & tier list)
-========================= */
-.section-divider {
-    width: 100%;
-    margin-top: 18px;
-    margin-bottom: 4px;
-    padding-top: 14px;
-    border-top: 1px solid var(--soft-border);
-}
-
-.section-label {
-    font-size: 14px;
-    color: var(--accent);
-    font-weight: bold;
-    letter-spacing: 0.3px;
-}
-
-/* =========================
-   ICONS
-========================= */
-.brawler-img {
-    width: 84px;
-    height: 70px;
-    border-radius: 5px;
-    border: 5px solid var(--soft-border);
-    object-fit: cover;
-}
-
-.thrower   { border-color: #FFB000 !important; }
-.tank      { border-color: #F44336 !important; }
-.assassin  { border-color: #FFFF33 !important; }
-.antitank  { border-color: #607D8B !important; }
-.sniper    { border-color: #FFFFFF !important; }
-.control   { border-color: #2196F3 !important; }
-
-.img-wrap {
-    position: relative;
-    display: inline-block;
-    line-height: 0;
-}
-
-.risky-badge {
-    position: absolute;
-    bottom: -4px;
-    right: -8px;
-    font-size: 16px;
-    line-height: 1;
-    background: var(--panel);
-    border-radius: 50%;
-    padding: 1px;
-}
-
-/* Info icon — bottom-right corner of the image */
-.info-btn {
-    position: absolute;
-    bottom: -6px;
-    right: -6px;
-    z-index: 4;
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    width: 20px;
-    height: 20px;
-    border-radius: 50%;
-    background: var(--accent);
-    color: #0f0f0f;
-    font-size: 13px;
-    font-weight: bold;
-    font-style: italic;
-    font-family: Georgia, serif;
-    cursor: pointer;
-    line-height: 1;
-    transition: 0.15s ease;
-    box-shadow: 0 0 0 2px var(--bg);
-}
-
-.info-btn:hover {
-    background: #6bb8ff;
-    transform: scale(1.1);
-}
-
-/* =========================
-   KIT TAG BADGES
-   Small row of icons on a brawler's portrait — sits top-right, the spot
-   the old class indicator badge used to occupy (class is now read off
-   the border color instead, so that slot was free).
-========================= */
-.tag-badges {
-    position: absolute;
-    top: -4px;
-    right: -10px;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    gap: 1px;
-    background: var(--panel);
-    border-radius: 6px;
-    padding: 4px 1px;
-    box-shadow: 0 0 0 2px var(--bg), 0 2px 4px rgba(0,0,0,0.5);
-    z-index: 3;
-    line-height: 1;
-}
-
-.tag-badge {
-    font-size: 11px;
-    line-height: 1;
-}
-
-/* Smaller footprint inside the tier list rows, where portraits are tiny */
-.tier-row-icons .tag-badges {
-    top: -2px;
-    right: -6px;
-    padding: 2px 1px;
-}
-
-.tier-row-icons .tag-badge {
-    font-size: 8px;
-}
-
-/* Slightly larger, matching the bigger portrait used for the searched
-   brawler's row header */
-.name .tag-badges {
-    top: -6px;
-    right: -10px;
-    padding: 5px 2px;
-}
-
-.name .tag-badge {
-    font-size: 13px;
-}
-
-/* Now clickable (opens the counters/strengths popup) */
-.name .img-wrap {
-    cursor: pointer;
-}
-
-/* =========================
-   ICON + LABEL
-========================= */
-.icon-label {
-    position: relative;
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    width: 84px;
-    margin: 2px;
-    cursor: pointer;
-}
-
-.icon-label.risky-pick {
-    opacity: 0.55;
-}
-
-.icon-label.risky-pick .brawler-img {
-    filter: grayscale(60%);
-}
-
-.icon-label.risky-pick .tiny-name {
-    text-decoration: line-through;
-    color: #ff8080;
-}
-
-.icon-label.best-pick {
-    background: rgba(255, 215, 0, 0.08);
-    border-radius: 10px;
-}
-
-.icon-label.best-pick .tiny-name {
-    color: #ffd700;
-    font-weight: bold;
-}
-
-.tiny-name {
-    font-size: 16px;
-    color: #e0e0e0;
-    margin-top: 1px;
-    margin-bottom: -2px; /* pulls the tier tag right up under the name */
-    text-align: center;
-    font-weight: 500;
-    letter-spacing: 0.3px;
-}
-
-.name {
-    position: relative;
-    font-weight: bold;
-    border-right: 1px solid var(--soft-border);
-    padding-right: 12px;
-    text-align: center;
-}
-
-.name .brawler-img {
-    width: 100px;
-    height: 82px;
-    border-width: 6px;
-}
-
-.name .tiny-name {
-    font-size: 18px;
-    margin-top: 6px;
-}
-
-.info-box {
-    display: none;
-    position: absolute;
-    top: 100%;
-    left: 50%;
-    transform: translateX(-50%);
-    margin-top: 6px;
-    background: var(--panel);
-    border: 1px solid var(--accent);
-    border-radius: 6px;
-    padding: 8px 10px;
-    font-size: 14px;
-    line-height: 1.3;
-    color: var(--text);
-    width: 180px;
-    z-index: 20;
-    box-shadow: 0 4px 12px rgba(0,0,0,0.4);
-    text-align: left;
-}
-
-.info-box.open {
-    display: block;
-}
-
-.info-modal {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(0,0,0,0.6);
-    z-index: 100;
-    align-items: center;
-    justify-content: center;
-    padding: 20px;
-}
-
-.info-modal-box {
-    position: relative;
-    background: var(--panel);
-    border: 1px solid var(--accent);
-    border-radius: 10px;
-    padding: 24px 20px;
-    max-width: 420px;
-    max-height: 70vh;
-    overflow-y: auto;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.5);
-}
-
-.info-modal-box p {
-    margin: 0;
-    font-size: 16px;
-    line-height: 1.5;
-    color: var(--text);
-    text-align: left;
-}
-
-.info-modal-close {
-    position: absolute;
-    top: 8px;
-    right: 10px;
+    top: 50%;
+    right: var(--s2);
+    transform: translateY(-50%);
+    width: 40px;
+    height: 40px;
     background: none;
-    border: none;
-    color: var(--text-dim);
-    font-size: 22px;
-    cursor: pointer;
-    line-height: 1;
-}
-
-.info-modal-close:hover {
-    color: #fff;
-}
-
-/* Item 1: red/green panels inside the counters/strengths popup so the
-   two directions are easy to tell apart at a glance. Also reused by the
-   Database profile view (item 2). */
-.popup-section {
-    display: block;
-    margin-bottom: 8px;
-    padding: 8px 10px;
-    border-radius: 6px;
-    line-height: 1.4;
-}
-
-.popup-countered {
-    background: rgba(168, 50, 50, 0.18);
-    border: 1px solid rgba(168, 50, 50, 0.45);
-}
-
-.popup-strengths {
-    background: rgba(46, 139, 87, 0.18);
-    border: 1px solid rgba(46, 139, 87, 0.45);
-}
-
-/* =========================
-   SHARED BOX
-========================= */
-.shared-box {
-    background: linear-gradient(135deg, #1a2744, #241a3d, #1a1a1a);
-    border: 1px solid var(--accent);
-    border-radius: 8px;
-    padding: 14px 16px;
-    box-shadow: 0 0 20px rgba(77,166,255,0.15);
-}
-
-.shared-columns {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 10px;
-    align-items: flex-start;
-}
-
-.shared-col {
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-}
-
-/* Small avatars shown above a "Best Brawler" pick, identifying exactly
-   which of the searched brawlers it counters */
-.mini-sources {
-    display: flex;
-    justify-content: center;
-    gap: 2px;
-    margin-bottom: 4px;
-    flex-wrap: wrap;
-    max-width: 84px;
-}
-
-.mini-source-img {
-    width: 18px;
-    height: 18px;
-    border-radius: 50%;
-    border: 2px solid var(--soft-border);
-    object-fit: cover;
-}
-
-.sort-controls {
-    width: 100%;
-    display: flex;
-    justify-content: flex-end;
-    margin: -4px 0 4px 0;
-}
-
-#sortToggleBtn {
-    background: var(--panel);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 6px 14px;
-    font-size: 15px;
-    cursor: pointer;
-    transition: 0.15s ease;
-}
-
-#sortToggleBtn:hover {
-    background: var(--panel-hover);
-    border-color: var(--accent);
-}
-
-/* =========================
-   ROWS
-========================= */
-#result {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.row {
-    display: grid;
-    grid-template-columns: 140px 1fr;
-    gap: 12px;
-    border: 1px solid var(--soft-border);
-    background: var(--panel);
-    border-radius: 8px;
-    padding: 6px 12px;
-    align-items: center;
-    width: 100%;
-}
-
-.row:hover {
-    background: var(--panel-hover);
-}
-
-.list {
-    line-height: 1.7;
-    padding-left: 10px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    min-width: 0;
-}
-
-/* =========================
-   CHIPS
-========================= */
-.chips {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 8px;
-    margin-bottom: 8px;
-}
-
-.chip {
-    display: flex;
-    align-items: center;
-    gap: 6px;
-    background: var(--panel-hover);
-    border: 1px solid var(--soft-border);
-    border-radius: 20px;
-    padding: 4px 10px 4px 4px;
-    font-size: 16px;
-}
-
-.chip-img {
-    width: 28px;
-    height: 28px;
-    border-radius: 50%;
-    border: 2px solid var(--soft-border);
-    object-fit: cover;
-}
-
-.chip-remove {
-    background: none;
-    border: none;
-    color: var(--text-dim);
-    font-size: 18px;
-    line-height: 1;
-    cursor: pointer;
-    padding: 0 2px;
-}
-
-.chip-remove:hover {
-    color: #ff6666;
-}
-
-/* =========================
-   TIER TAGS
-========================= */
-.tier-tag {
-    display: block;         /* fills the width of its container */
-    width: 100%;
-    box-sizing: border-box;
-    font-size: 16px;
-    font-weight: bold;
-    padding: 1px 6px;
-    border-radius: 4px;
-    margin-top: 2px;
-    letter-spacing: 0.5px;
-    text-align: center;
-}
-
-.tier-S     { background: #003f88; color: #ffffff; }
-.tier-A     { background: #8b0000; color: #ffffff; }
-.tier-B     { background: #d35400; color: #ffffff; }
-.tier-C     { background: #f1c40f; color: #1a1a1a; }
-.tier-D     { background: #a8d86e; color: #1a1a1a; }
-.tier-F     { background: #ffffff; color: #1a1a1a; }
-
-.browse-bar {
-    width: 100%;
-    margin-top: 6px;
-    display: flex;
-    flex-direction: column;
-    gap: 8px;
-}
-
-.browse-classes {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-
-.browse-chip {
-    cursor: pointer;
-    padding: 4px 10px;
-    border-radius: 6px;
-    font-size: 13px;
-    font-weight: bold;
-    border: 1px solid var(--soft-border);
-    transition: 0.15s ease;
-}
-
-.browse-chip:hover {
-    transform: scale(1.05);
-    filter: brightness(1.15);
-}
-
-.class-chip {
-    background: var(--panel);
-    color: var(--text);
-}
-
-/* Item 2: tag-browse chips, injected after the class-browse bar */
-.browse-tags {
-    flex-direction: row;
-    flex-wrap: wrap;
-}
-
-.tag-chip {
-    background: var(--panel);
-    color: var(--text);
-}
-
-.browse-results {
-    margin-top: 4px;
-}
-
-/* =========================
-   BRAWLER PROFILE (Database search result — item 2)
-========================= */
-.profile-header {
-    display: flex;
-    gap: 16px;
-    align-items: center;
-    margin-bottom: 14px;
-}
-
-.profile-title {
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-}
-
-.profile-name {
-    font-size: 22px;
-    font-weight: bold;
-}
-
-.profile-meta {
-    display: flex;
-    gap: 8px;
-    align-items: center;
-    flex-wrap: wrap;
-}
-
-.profile-meta .tier-tag {
-    display: inline-block;
-    width: auto;
-}
-
-.profile-columns {
-    display: flex;
-    flex-direction: column;
-    gap: 12px;
-}
-
-.profile-section .shared-columns {
-    margin-top: 6px;
-}
-
-/* =========================
-   TIER LIST DISPLAY (tiermaker-style, always visible on the front page)
-========================= */
-.tier-list-display {
-    width: 100%;
-    display: flex;
-    flex-direction: column;
-    gap: 6px;
-    margin-top: 6px;
-}
-
-.tier-toggle-btn {
-    background: var(--panel);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 8px 14px;
-    font-size: 15px;
-    font-weight: bold;
-    cursor: pointer;
-    transition: 0.15s ease;
-    align-self: flex-start;
-}
-
-.tier-toggle-btn:hover {
-    background: var(--panel-hover);
-    border-color: var(--accent);
-}
-
-.tier-row {
-    display: flex;
-    align-items: stretch;
-    gap: 10px;
-    border: 1px solid var(--soft-border);
-    background: var(--panel);
-    border-radius: 8px;
-    padding: 8px 10px;
-}
-
-.tier-row-label {
-    flex: 0 0 56px;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    font-size: 20px;
-    font-weight: bold;
-    border-radius: 6px;
-}
-
-.tier-row-icons {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 4px;
-    flex: 1;
-    align-content: flex-start;
-}
-
-.tier-row-icons .icon-label {
-    width: 60px;
+    border: 0;
+    border-radius: var(--radius);
+    color: var(--muted);
     cursor: pointer;
 }
 
-.tier-row-icons .icon-label:hover .brawler-img {
-    filter: brightness(1.15);
-}
+.chip-remove:hover, .info-modal-close:hover { color: var(--text); }
+.enter-btn:hover { background: var(--hover); color: var(--text); }
 
-.tier-row-icons .brawler-img {
-    width: 52px;
-    height: 44px;
-    border-width: 3px;
-}
-
-.tier-row-icons .tiny-name {
-    font-size: 11px;
-}
-
-/* Item 1: tiny separator bar between class groups, used in the counters
-   lists (best-brawlers box, per-row lists) and the tier list rows. Uses
-   align-self: stretch so it fills whatever row/line height it sits in. */
-.class-divider {
-    width: 3px;
-    align-self: stretch;
-    background: var(--soft-border);
-    margin: 2px 6px;
-    border-radius: 2px;
-}
-
-/* =========================
-   CLASS MATCHUPS (class-counter section)
-========================= */
-.class-matchup-grid {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-}
-
-.class-matchup-detail {
-    display: flex;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 4px 6px;
-    font-size: 13px;
-}
-
-.class-pill {
-    display: inline-flex;
-    align-items: center;
-    gap: 3px;
-    background: var(--panel-hover);
-    border: 1px solid var(--soft-border);
-    border-radius: 12px;
-    padding: 2px 8px;
-    font-size: 13px;
-}
-
-/* Item 4: net-score color coding — green when a class comes out ahead
-   against the searched composition, red when it comes out behind. */
-.class-pill.net-positive {
-    border-color: #2e8b57;
-    background: rgba(46, 139, 87, 0.15);
-}
-
-.class-pill.net-negative {
-    border-color: #a83232;
-    background: rgba(168, 50, 50, 0.15);
-}
-
-.class-pill.net-neutral {
-    border-color: var(--soft-border);
-}
-
-.class-score {
-    display: inline-flex;
-    align-items: center;
-    justify-content: center;
-    min-width: 18px;
-    height: 16px;
-    padding: 0 4px;
-    margin-left: 2px;
-    border-radius: 8px;
-    font-size: 11px;
-    font-weight: bold;
-    color: #fff;
-}
-
-.class-score.net-positive { background: #2e8b57; }
-.class-score.net-negative { background: #a83232; }
-.class-score.net-neutral  { background: var(--soft-border); }
-
-/* =========================
-   ADD THIS TO THE BOTTOM OF style.css
-   (place it ABOVE the @media (max-width: 480px) block if you want the
-   mobile rules to win, otherwise the very end is fine)
-========================= */
-
-/* Wide popup (brawler Weakness / Strength view) */
-.info-modal-box.wide {
-    width: min(900px, 100%);
-    max-width: 900px;
-}
-
-.info-modal-box .profile-header {
-    margin-bottom: 12px;
-}
-
-/* Anything clickable (class pills, tier tags, mini source avatars) */
-.clickable {
-    cursor: pointer;
-    transition: 0.15s ease;
-}
-
-.class-pill.clickable:hover,
-.tier-tag.clickable:hover {
-    filter: brightness(1.25);
-    transform: scale(1.05);
-}
-
-.mini-source-img.clickable:hover {
-    transform: scale(1.25);
-}
-
-/* Class Matchups header row + sort button */
-.matchup-header {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    gap: 10px;
-    margin-bottom: 4px;
-}
-
-.matchup-sort-btn {
-    background: var(--panel);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 4px 10px;
-    font-size: 13px;
-    cursor: pointer;
-    transition: 0.15s ease;
-}
-
-.matchup-sort-btn:hover {
-    background: var(--panel-hover);
-    border-color: var(--accent);
-}
-
-/* Unowned counters (shown via the row button / Shift+number) */
-.icon-label.unowned-pick .brawler-img {
-    border-style: dashed;
-    opacity: 0.75;
-}
-
-.unowned-badge {
-    position: absolute;
-    bottom: -4px;
-    left: -6px;
-    font-size: 14px;
-    line-height: 1;
-    background: var(--panel);
-    border-radius: 50%;
-    padding: 1px;
-}
-
-.unowned-btn {
-    display: block;
-    width: 100%;
-    margin-top: 6px;
-    background: var(--panel);
-    color: var(--text-dim);
-    border: 1px solid var(--soft-border);
-    border-radius: 6px;
-    padding: 3px 4px;
-    font-size: 11px;
-    font-weight: normal;
-    cursor: pointer;
-    transition: 0.15s ease;
-}
-
-.unowned-btn:hover {
-    border-color: var(--accent);
-    color: var(--text);
-}
-
-.unowned-btn.active {
-    background: rgba(77, 166, 255, 0.18);
-    border-color: var(--accent);
-    color: var(--text);
-}
-
-/* =========================
-   ADD THIS TO THE BOTTOM OF style.css
-   (after the earlier additions)
-========================= */
-
-/* "Enemies 2/3 · Allies 1/2" note */
-.team-size-note {
-    font-size: 14px;
-    color: var(--text-dim);
-    margin-top: 6px;
-}
-
-/* =========================
-   ALLIES
-========================= */
-.ally-cards {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 12px;
-}
-
-.ally-card {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    background: var(--panel);
-    border: 1px solid var(--soft-border);
-    border-radius: 8px;
-    padding: 8px 12px;
-}
-
-.ally-info {
-    display: flex;
-    flex-direction: column;
-    align-items: flex-start;
-    gap: 4px;
-    font-size: 14px;
-}
-
-.ally-line {
-    color: var(--text-dim);
-}
-
-.ally-line.good { color: #6fcf97; }
-.ally-line.bad  { color: #ff8080; }
-
-.ally-fill {
-    margin-top: 10px;
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    gap: 6px;
-    font-size: 14px;
-    color: var(--text-dim);
-}
-
-/* =========================
-   OWNED-BRAWLER EDITOR
-========================= */
-.info-modal-box.owned-box {
-    max-height: 85vh;
-}
-
-.owned-header {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: center;
-    justify-content: space-between;
-    gap: 10px;
-    margin-bottom: 10px;
-    padding-right: 24px; /* room for the close button */
-}
-
-.owned-actions {
-    display: flex;
-    flex-wrap: wrap;
-    gap: 6px;
-}
-
-.owned-action-btn {
-    background: var(--panel-hover);
-    color: var(--text);
-    border: 1px solid var(--border);
-    border-radius: 6px;
-    padding: 4px 10px;
-    font-size: 13px;
-    cursor: pointer;
-    transition: 0.15s ease;
-}
-
-.owned-action-btn:hover {
-    border-color: var(--accent);
-}
-
-.owned-action-btn.done {
-    background: var(--accent);
-    color: #0f0f0f;
-    border-color: var(--accent);
-    font-weight: bold;
-}
-
-input.owned-filter {
-    font-size: 16px;
-    padding: 8px 12px;
-    margin-bottom: 12px;
-}
-
-.owned-group {
-    margin-bottom: 14px;
-}
-
-.owned-group-title {
-    display: flex;
-    align-items: center;
-    gap: 8px;
-    font-size: 14px;
-    font-weight: bold;
-    color: var(--accent);
-    margin-bottom: 6px;
-}
-
-.owned-group-actions {
-    display: inline-flex;
-    gap: 4px;
-}
-
-.owned-group-actions .owned-action-btn {
-    padding: 1px 8px;
-    font-size: 12px;
-}
-
-.owned-tile {
-    display: inline-flex;
-    flex-direction: column;
-    align-items: center;
-    width: 84px;
-    margin: 2px;
-    cursor: pointer;
-    opacity: 0.35;
-    filter: grayscale(80%);
-    transition: 0.15s ease;
-}
-
-.owned-tile.on {
-    opacity: 1;
-    filter: none;
-}
-
-.owned-tile:hover {
-    opacity: 0.8;
-}
-
-/* =========================
-   DATA CHECK BADGE
-========================= */
-.data-check-badge {
-    position: fixed;
-    left: 12px;
-    bottom: 12px;
-    z-index: 90;
-    background: #5a2a00;
-    color: #ffd9a8;
-    border: 1px solid #d35400;
-    border-radius: 16px;
-    padding: 6px 12px;
-    font-size: 13px;
-    cursor: pointer;
-    box-shadow: 0 2px 8px rgba(0, 0, 0, 0.5);
-}
-
-.data-check-badge:hover {
-    background: #7a3a00;
-}
-
-@media (max-width: 480px) {
-    #result {
-        column-count: 2;
-        column-gap: 12px;
-    }
-
-    .row {
-        display: block;
-        break-inside: avoid;
-        margin-bottom: 12px;
-        text-align: center;
-    }
-
-    .name {
-        border-right: none;
-        border-bottom: 1px solid var(--soft-border);
-        padding-right: 0;
-        padding-bottom: 10px;
-        width: 100%;
-    }
-}
-
-/* =========================
-   QUALITY OF LIFE
-   Paste at the very bottom of your ORIGINAL style.css
-========================= */
-
-/* ---- Page ---- */
-:root { color-scheme: dark; }
-html { scroll-behavior: smooth; scrollbar-color: #555 transparent; }
-::selection { background: var(--accent); color: #0f0f0f; }
-button { font-family: inherit; }
-input { caret-color: var(--accent); }
-input::placeholder { color: #777; }
-
-/* ---- Clicking and tapping ---- */
-button, .clickable, .browse-chip, .icon-label, .owned-tile,
-.suggestions div, .name .img-wrap {
-    user-select: none;
-    touch-action: manipulation;
-    -webkit-tap-highlight-color: transparent;
-}
-
-button:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
-input:focus { border-color: var(--accent); box-shadow: 0 0 0 3px rgba(77,166,255,0.25); }
-
-.icon-label, .owned-tile, .mini-source-img { transition: transform 0.12s, opacity 0.12s, filter 0.12s; }
-.icon-label:hover, .owned-tile:hover, .name .img-wrap:hover { transform: translateY(-3px); }
-.icon-label:hover .brawler-img, .name .img-wrap:hover .brawler-img { filter: brightness(1.15); }
-.icon-label:active, .owned-tile:active, .browse-chip:active,
-.back-btn:active, .tier-toggle-btn:active, .owned-action-btn:active { transform: scale(0.96); }
-
-/* Faded picks become readable on hover */
-.icon-label.risky-pick:hover { opacity: 1; }
-.icon-label.risky-pick:hover .brawler-img,
-.icon-label.unowned-pick:hover .brawler-img { filter: none; opacity: 1; }
-
-/* ---- Search ---- */
 .suggestions {
+    display: none;
+    position: absolute;
     z-index: 30;
+    width: 100%;
     max-height: 60vh;
     overflow-y: auto;
-    box-shadow: 0 10px 24px rgba(0,0,0,0.6);
-}
-.suggestions div.active { box-shadow: inset 4px 0 var(--accent); }
-.suggestions .brawler-img { width: 52px; height: 44px; border-width: 3px; }
-.chips:empty { margin: 0; }
-.chip { animation: pop 0.15s ease-out; }
-.chip-remove { min-width: 28px; min-height: 28px; }
-.input-error { animation: shake 0.25s; }
-
-/* ---- Results ---- */
-#backBtn {
-    position: sticky;
-    bottom: 12px;
-    z-index: 40;
-    padding: 12px;
-    box-shadow: 0 4px 16px rgba(0,0,0,0.7);
+    margin-top: var(--s1);
+    background: var(--surface);
+    border: 1px solid var(--line);
+    border-radius: var(--radius-lg);
+    box-shadow: 0 8px 20px rgb(0 0 0 / 0.4);
+    --tile: 48px;
 }
 
-@media (min-width: 481px) {
-    /* Searched brawler stays in view while scrolling a long row */
-    .name { position: sticky; top: 8px; align-self: start; }
+.suggestions div { display: flex; align-items: center; gap: var(--s3); padding: var(--s2) var(--s3); cursor: pointer; }
+.suggestions div:hover, .suggestions div.active { background: var(--hover); }
+.suggestions div.active { box-shadow: inset 2px 0 var(--accent); }
+
+.input-error { display: none; margin-top: var(--s2); color: var(--bad); font-size: var(--small); }
+.team-size-note { margin-top: var(--s2); color: var(--muted); font-size: var(--small); }
+
+.chips, .browse-classes, .profile-meta, .owned-actions, .class-matchup-detail {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: var(--s2);
 }
 
-.row:hover { border-color: var(--border); }
-.tiny-name { overflow-wrap: anywhere; }
-.matchup-header { flex-wrap: wrap; }
-.unowned-btn { min-height: 28px; }
+.chips:not(:empty) { margin-bottom: var(--s2); }
 
-/* ---- Popups ---- */
-body:has(.info-modal[style*="flex"]) { overflow: hidden; }
-.info-modal { backdrop-filter: blur(3px); }
-.info-modal-box { overscroll-behavior: contain; max-height: 85vh; animation: pop 0.15s ease-out; }
+.chip { display: flex; align-items: center; gap: var(--s2); padding: var(--s1); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius); }
+.chip-img, .mini-source-img { width: 32px; height: 32px; object-fit: cover; border: 0 solid; border-bottom-width: 2px; border-radius: var(--radius); }
+.chip-remove, .info-modal-close { background: none; border: 0; color: var(--muted); font-size: 20px; cursor: pointer; }
 
-/* Close button stays visible while the popup scrolls */
-.info-modal-close {
-    position: sticky;
-    top: 0;
-    float: right;
-    z-index: 5;
-    width: 36px;
-    height: 36px;
-    margin: -16px -12px 0 8px;
-    background: var(--panel);
-    border-radius: 50%;
+#input { padding-block: 20px; font-size: 20px; border-color: #555; }
+#input:focus { border-color: var(--accent); }
+#input + .enter-btn { background: var(--accent); color: var(--bg); }
+#strengthInput { padding-block: var(--s2); background: transparent; font-size: 15px; min-height: var(--control); }
+
+/* ========== Sections ========== */
+.section-divider { margin-top: var(--s4); padding: var(--s4) 0 0; margin-bottom: var(--s3); border-top: 1px solid var(--line); }
+.section-label, .shared-title { color: var(--muted); font-size: var(--small); font-weight: var(--bold); letter-spacing: 0.04em; }
+.shared-title { margin-bottom: var(--s3); }
+.browse-bar { margin-top: var(--s3); }
+.browse-chip { background: transparent; color: var(--muted); }
+.browse-chip:hover { color: var(--text); }
+
+.shared-box { padding: var(--s3); background: var(--surface); border-radius: var(--radius-lg); }
+
+/* ========== Portraits ========== */
+.brawler-img {
+    display: block;
+    width: var(--tile);
+    aspect-ratio: 6 / 5;
+    object-fit: cover;
+    border: 0 solid transparent;
+    border-bottom-width: 3px;
+    background: var(--hover);
+    transition: filter var(--ease);
+    border-radius: var(--radius);
 }
 
-/* Keeps the warning badge clear of the Back button */
-.data-check-badge { bottom: 72px; }
+/* Underline color = class */
+.thrower  { border-color: #FFB000 !important; }
+.tank     { border-color: #F44336 !important; }
+.assassin { border-color: #FFFF33 !important; }
+.antitank { border-color: #607D8B !important; }
+.sniper   { border-color: #FFFFFF !important; }
+.control  { border-color: #2196F3 !important; }
 
-/* ---- Phones ---- */
-@media (max-width: 480px) {
-    body { padding: 12px; font-size: 18px; }
-    input { font-size: 18px; padding-block: 12px; }
-    .brawler-img { width: 68px; height: 56px; border-width: 4px; }
-    .icon-label, .owned-tile { width: 72px; }
-    .list { justify-content: center; padding: 8px 0 0; }
-    .browse-chip { padding: 8px 12px; }
-    .info-modal { padding: 8px; }
-}
+.img-wrap { position: relative; display: inline-block; line-height: 0; }
 
-/* ---- Animations ---- */
-@keyframes pop { from { opacity: 0; transform: scale(0.95); } }
-@keyframes shake { 25% { transform: translateX(-5px); } 75% { transform: translateX(5px); } }
+.shared-columns, .list, .tier-row-icons { display: flex; flex-wrap: wrap; align-items: flex-start; gap: var(--s3); min-width: 0; }
+.class-group { display: flex; flex-wrap: wrap; gap: var(--tile-gap); max-width: 100%; }
+.class-divider { align-self: stretch; width: 1px; background: var(--line); }
 
-@media (prefers-reduced-motion: reduce) {
-    html { scroll-behavior: auto; }
-    *, *::before, *::after { animation: none !important; transition-duration: 0.01ms !important; }
-}
+.icon-label, .owned-tile { position: relative; width: var(--tile); cursor: pointer; transition: opacity var(--ease); }
+.icon-label:hover .brawler-img, .name .img-wrap:hover .brawler-img { filter: brightness(1.12); }
 
-/* =========================
-   BIG ICONS, NO NAMES
-   Paste at the very bottom of style.css
-========================= */
-:root { --img-w: 108px; --img-h: 90px; }
-
-.brawler-img { width: var(--img-w); height: var(--img-h); }
-.icon-label, .owned-tile { width: var(--img-w); margin: 3px; position: relative; }
-.mini-sources { max-width: var(--img-w); }
-.mini-source-img { width: 30px; height: 30px; }
-.chip { font-size: 18px; }
-.chip-img { width: 40px; height: 40px; }
-.suggestions .brawler-img { width: 66px; height: 55px; }
-
-.row { grid-template-columns: 166px 1fr; }
-.name .brawler-img, .profile-header .brawler-img { width: 132px; height: 110px; }
-
-.tier-row-icons .icon-label { width: 82px; }
-.tier-row-icons .brawler-img { width: 82px; height: 68px; }
-.info-modal-box.wide { width: min(1100px, 100%); max-width: 1100px; }
-
-/* ---- Names hidden, shown only on mouse hover ---- */
-.name .tiny-name { display: none; }
-
-.icon-label .tiny-name,
-.owned-tile .tiny-name {
+/* Names appear on hover only */
+.icon-label .tiny-name, .owned-tile .tiny-name {
     position: absolute;
-    top: 0;
-    left: 0;
-    right: 0;
-    z-index: 5;
-    margin: 0;
-    padding: 3px 2px;
-    background: rgba(0,0,0,0.85);
-    border-radius: 5px;
-    font-size: 13px;
+    inset: 0 0 auto;
+    z-index: 2;
+    background: rgb(0 0 0 / 0.75);
+    font-size: var(--fs-xs);
+    text-align: center;
     opacity: 0;
     pointer-events: none;
+    transition: opacity var(--ease);
 }
 
 @media (hover: hover) {
-    .icon-label:hover .tiny-name,
-    .owned-tile:hover .tiny-name { opacity: 1; }
+    .icon-label:hover .tiny-name, .owned-tile:hover .tiny-name { opacity: 1; }
 }
 
-/* ---- Best / risky picks marked on the picture ---- */
-.icon-label.best-pick { background: none; }
-.icon-label.best-pick .brawler-img { box-shadow: 0 0 0 3px #ffd700, 0 0 14px #ffd700; }
-.icon-label.risky-pick .brawler-img { filter: grayscale(100%); }
-.icon-label.risky-pick:hover .brawler-img { filter: none; }
-.risky-badge { font-size: 22px; }
-.unowned-badge { font-size: 19px; }
+.best-pick .brawler-img { outline: 2px solid var(--gold); outline-offset: -2px; }
+.risky-pick, .unowned-pick { opacity: 0.45; }
+.risky-pick .brawler-img { filter: grayscale(1); }
+.risky-pick:hover, .unowned-pick:hover { opacity: 1; }
 
-/* ---- Phones ---- */
-@media (max-width: 480px) {
-    :root { --img-w: 84px; --img-h: 70px; }
-    .brawler-img { width: var(--img-w); height: var(--img-h); }
-    .icon-label, .owned-tile { width: var(--img-w); }
-    .row { grid-template-columns: 1fr; }
-    .name .brawler-img, .profile-header .brawler-img { width: 100px; height: 82px; }
-    .tier-row-icons .icon-label { width: 64px; }
-    .tier-row-icons .brawler-img { width: 64px; height: 53px; }
+.risky-badge, .unowned-badge, .info-btn, .tag-badges { position: absolute; bottom: var(--s1); font-size: var(--fs-xs); line-height: 1; }
+.risky-badge { right: var(--s1); }
+.unowned-badge { left: var(--s1); }
+.tag-badges { top: var(--s1); right: var(--s1); bottom: auto; }
+
+.tier-tag { display: block; font-size: var(--fs-xs); font-weight: var(--bold); text-align: center; }
+.tier-S { color: #8ab4f8; }
+.tier-A { color: #e0888a; }
+.tier-B { color: #e0a275; }
+.tier-C { color: #e3c271; }
+.tier-D { color: #a9c98b; }
+.tier-F { color: #c4c5ca; }
+.clickable { cursor: pointer; }
+.clickable:hover { filter: brightness(1.12); }
+
+/* ========== Results ========== */
+#result { display: flex; flex-direction: column; }
+
+.row { display: grid; grid-template-columns: 140px minmax(0, 1fr); gap: var(--s3); padding: var(--s3) var(--s2); border-bottom: 1px solid var(--line); }
+.row:last-child { border: 0; }
+.row:nth-child(even) { background: var(--surface); }
+.list { --tile: 96px; align-content: flex-start; }
+
+.name { position: sticky; top: var(--s3); align-self: start; text-align: center; --tile: 112px; }
+.name .img-wrap { cursor: pointer; }
+.name .tiny-name, .info-box { display: none; }
+.info-btn { right: var(--s1); width: 20px; height: 20px; display: grid; place-items: center; background: var(--bg); border-radius: 50%; cursor: pointer; }
+.unowned-btn { display: block; width: 100%; margin-top: var(--s2); padding: var(--s1); font-size: var(--fs-xs); color: var(--muted); }
+.unowned-btn.active { color: var(--accent); border-color: var(--accent); }
+
+/* ========== Sidebar ========== */
+#side { display: none; flex-direction: column; gap: var(--s3); --tile: 76px; }
+body:has(#classCounters[style*="block"]) #side { display: flex; }
+#side .shared-columns { gap: var(--s2); }
+#side .class-group { display: contents; }
+#side .class-divider, .matchup-header .shared-title { display: none; }
+.matchup-sort-btn { width: 100%; margin-bottom: var(--s2); }
+.matchup-header > .matchup-sort-btn { flex: 1; }
+.matchup-header { display: flex; }
+.mini-sources { display: flex; justify-content: center; gap: 2px; margin-bottom: var(--s1); }
+.mini-source-img { width: 20px; height: 20px; }
+
+.class-pill { display: inline-flex; gap: var(--s1); padding: var(--s1) var(--s2); background: var(--hover); border-radius: var(--radius); font-size: var(--fs-xs); }
+.class-score { font-weight: var(--bold); color: var(--muted); }
+.class-score.net-positive { color: var(--good); }
+.class-score.net-negative { color: var(--bad); }
+
+/* ========== Tier list ========== */
+.tier-list-display { display: flex; flex-direction: column; margin-top: var(--s3); }
+.tier-row { display: flex; gap: var(--s3); padding: var(--s3) 0; border-top: 1px solid var(--line); }
+.tier-row-label { flex: 0 0 32px; align-self: center; font-size: var(--fs-xl); font-weight: var(--bold); text-align: center; }
+.tier-row-icons { flex: 1; --tile: 64px; }
+
+/* ========== Modals & profile ========== */
+.info-modal { display: none; position: fixed; inset: 0; z-index: 100; align-items: center; justify-content: center; padding: var(--s3); background: rgb(0 0 0 / 0.65); }
+.info-modal-box { width: min(440px, 100%); max-height: 85vh; overflow-y: auto; overscroll-behavior: contain; padding: var(--s4) var(--s3); background: var(--surface); border: 1px solid var(--line); border-radius: var(--radius-lg); --tile: 80px; }
+.info-modal-box.wide { width: min(960px, 100%); }
+.info-modal-box p { margin: 0; }
+.info-modal-close { position: sticky; top: 0; z-index: 3; float: right; margin-top: calc(-1 * var(--s3)); background: var(--surface); }
+
+.profile-header { display: flex; align-items: center; gap: var(--s3); margin-bottom: var(--s3); }
+.profile-name { font-size: var(--fs-xl); font-weight: var(--bold); letter-spacing: -0.01em; }
+.profile-meta .tier-tag { padding: var(--s1) var(--s2); }
+.popup-section { display: block; padding: var(--s3) 0; border-top: 1px solid var(--line); }
+.popup-countered .shared-title, .popup-countered strong { color: var(--bad); }
+.popup-strengths .shared-title { color: var(--good); }
+
+.owned-header { display: flex; flex-wrap: wrap; justify-content: space-between; gap: var(--s3); margin-bottom: var(--s3); }
+input.owned-filter { padding: var(--s2) var(--s3); margin-bottom: var(--s3); font-size: 16px; }
+.owned-group { margin-bottom: var(--s4); }
+.owned-group-title { display: flex; align-items: center; gap: var(--s2); margin-bottom: var(--s2); font-weight: var(--bold); }
+.owned-group .shared-columns { gap: var(--tile-gap); }
+.owned-group-actions .owned-action-btn { min-height: 28px; padding: 0 var(--s2); }
+.owned-action-btn.done { border-color: var(--accent); color: var(--accent); }
+.owned-tile { opacity: 0.3; filter: grayscale(1); }
+.owned-tile.on { opacity: 1; filter: none; }
+
+.data-check-badge { position: fixed; left: var(--s3); bottom: 64px; z-index: 90; color: var(--gold); }
+
+/* ========== Layout ========== */
+html { scroll-padding-bottom: 80px; }
+.autocomplete-box, .browse-bar { max-width: 640px; margin-inline: auto; }
+.browse-classes { justify-content: center; }
+
+.tier-row-icons, .info-modal .shared-columns, .browse-results .shared-columns {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, var(--tile));
+    align-content: start;
+    gap: var(--s2);
+}
+.tier-row-icons .class-group { display: contents; }
+.tier-row-icons .class-divider { display: none; }
+
+.profile-columns { display: grid; gap: var(--s3); align-items: start; }
+@media (min-width: 700px) { .profile-columns { grid-template-columns: 1fr 1fr; } }
+.profile-columns .popup-section { padding: var(--s3); border: 1px solid var(--line); border-radius: var(--radius-lg); }
+.profile-columns .popup-countered { background: rgb(244 67 54 / 0.08); }
+.profile-columns .popup-strengths { background: rgb(52 211 153 / 0.08); }
+
+.matchup-details summary { cursor: pointer; font-weight: var(--bold); font-size: var(--small); }
+.matchup-group { margin-top: var(--s3); }
+
+/* Touch screens can't hover, so names show under pictures */
+@media (hover: none) {
+    .icon-label .tiny-name, .owned-tile .tiny-name {
+        position: static;
+        overflow: hidden;
+        white-space: nowrap;
+        text-overflow: ellipsis;
+        background: none;
+        opacity: 1;
+    }
 }
 
-/* =========================
-   SIDEBAR LAYOUT
-   Paste at the very bottom of style.css
-========================= */
-#side { display: none; }
-.matchup-header .shared-title { display: none; }   /* "Class Matchups" title */
-.matchup-header { justify-content: flex-end; margin-bottom: 8px; }
+/* ========== Esports theme (delete this section to go back to minimal) ========== */
+:root { --purple: #8b5cf6; --purple-dark: #5b21b6; --glass: rgb(255 255 255 / 0.05); --edge: rgb(255 255 255 / 0.1); }
+* { scrollbar-width: thin; scrollbar-color: #3b3550 transparent; }
+body { background: radial-gradient(circle at 50% 0, #1d1535, var(--bg) 60%) fixed; min-height: 100vh; }
 
-body:has(#classCounters[style*="block"]) #side {
-    display: flex;
-    flex-direction: column;
-    gap: 10px;
-    width: 100%;
+.shared-box, .info-modal-box { background: var(--glass); border: 1px solid var(--edge); border-radius: 14px; backdrop-filter: blur(14px); }
+.info-modal-box { background: rgb(24 20 36 / 0.85); }
+.suggestions { background: rgb(24 20 36 / 0.96); border-color: var(--edge); }
+.suggestions div { transition: background var(--ease), padding var(--ease); }
+.suggestions div:hover, .suggestions div.active { background: rgb(139 92 246 / 0.22); padding-left: 22px; }
+.suggestions div.active { box-shadow: inset 3px 0 var(--purple); }
+input:focus, #input:focus { border-color: var(--purple); box-shadow: 0 0 0 3px rgb(139 92 246 / 0.25), 0 0 20px rgb(139 92 246 / 0.25); }
+
+.back-btn, .tier-toggle-btn, .matchup-sort-btn, .owned-action-btn.done, #input + .enter-btn {
+    background: linear-gradient(135deg, var(--purple), var(--purple-dark));
+    border-color: transparent;
+    color: #fff;
+}
+.back-btn:hover, .tier-toggle-btn:hover, .matchup-sort-btn:hover, .owned-action-btn.done:hover, #input + .enter-btn:hover {
+    background: linear-gradient(135deg, #a78bfa, var(--purple));
+}
+.back-btn, .tier-toggle-btn, .browse-chip { transition: transform var(--ease), border-color var(--ease); }
+.back-btn:hover, .tier-toggle-btn:hover, .browse-chip:hover { transform: translateY(-2px); border-color: var(--purple); }
+
+.chip { background: linear-gradient(135deg, #2b2147, #191622); border-color: var(--edge); transition: border-color var(--ease); }
+.chip:hover { border-color: var(--purple); }
+.section-divider { border-image: linear-gradient(90deg, transparent, var(--purple), transparent) 1; }
+
+.row { border-radius: 10px; }
+.row:nth-child(odd) { background: rgb(255 255 255 / 0.02); }
+.row:nth-child(even) { background: rgb(139 92 246 / 0.08); }
+
+.brawler-img.thrower  { --glow: #FFB000; }
+.brawler-img.tank     { --glow: #F44336; }
+.brawler-img.assassin { --glow: #FFFF33; }
+.brawler-img.antitank { --glow: #607D8B; }
+.brawler-img.sniper   { --glow: #FFFFFF; }
+.brawler-img.control  { --glow: #2196F3; }
+.brawler-img {
+    box-shadow: 0 3px 8px -2px var(--glow, transparent);
+    background: linear-gradient(100deg, #1c1c1c 30%, #2d2940 50%, #1c1c1c 70%) 0 0 / 200% 100%;
+    animation: shimmer 1.2s linear 3;   /* visible while pictures load */
+    transition: transform var(--ease), box-shadow var(--ease), filter var(--ease);
+}
+@media (hover: hover) {
+    .icon-label:hover, .name .img-wrap:hover { z-index: 4; }
+    .icon-label:hover .brawler-img, .name .img-wrap:hover .brawler-img { transform: translateY(-3px) scale(1.05); box-shadow: 0 6px 18px var(--glow, var(--purple)); }
 }
 
-#side .shared-box { padding: 8px; box-shadow: none; }
-#side .class-matchup-detail { gap: 4px; }
-#side .shared-columns { gap: 4px; justify-content: center; }
-#side .class-divider { display: none; }
-#side .icon-label { width: 72px; margin: 1px; }
-#side .brawler-img { width: 72px; height: 60px; border-width: 3px; }
-#side .mini-sources { max-width: 72px; }
-#side .mini-source-img { width: 22px; height: 22px; }
-#side .tier-tag { font-size: 12px; }
+.icon-label.best-pick { background: rgb(52 211 153 / 0.16); border-radius: var(--radius); box-shadow: 0 0 14px rgb(52 211 153 / 0.45); }
+.best-pick .brawler-img { outline-color: #34d399; }
+.risky-pick { opacity: 0.5; }
 
-/* ---- Main counter rows: biggest thing on screen ---- */
-#result .list .icon-label { width: 132px; margin: 4px; }
-#result .list .brawler-img { width: 132px; height: 110px; }
+.tier-tag, .tier-row-label { border-radius: 6px; color: #fff; }
+.tier-S { background: linear-gradient(135deg, #3b82f6, #1e3a8a); }
+.tier-A { background: linear-gradient(135deg, #ef4444, #7f1d1d); }
+.tier-B { background: linear-gradient(135deg, #f97316, #9a3412); }
+.tier-C { background: linear-gradient(135deg, #facc15, #a16207); }
+.tier-D { background: linear-gradient(135deg, #84cc16, #3f6212); }
+.tier-F { background: linear-gradient(135deg, #9ca3af, #4b5563); }
+.tier-row-label { align-self: stretch; display: grid; place-items: center; flex-basis: 48px; }
 
-/* ---- Wide screens: sidebar floats on the right ---- */
+.info-modal { backdrop-filter: blur(8px); animation: fade 0.2s ease; }
+.info-modal-box { animation: pop 0.2s ease; }
+
+@keyframes shimmer { from { background-position: 100% 0; } to { background-position: -100% 0; } }
+@keyframes fade { from { opacity: 0; } }
+@keyframes pop { from { opacity: 0; transform: scale(0.95); } }
+
+/* ========== Responsive ========== */
 @media (min-width: 900px) {
     body:has(#classCounters[style*="block"]) {
         display: grid;
-        grid-template-columns: minmax(0, 1fr) 260px;
+        grid-template-columns: minmax(0, 1fr) 290px;
         align-items: start;
         align-content: start;
-        gap: 12px;
-        padding: 12px 12px 80px;
+        gap: var(--s4);
+        padding: var(--s4) var(--s4) 80px;
     }
-
     body:has(#classCounters[style*="block"]) #topUI { display: none; }
-
-    body:has(#classCounters[style*="block"]) #result {
-        grid-column: 1;
-        grid-row: 1;
-    }
-
-    body:has(#classCounters[style*="block"]) #side {
-        grid-column: 2;
-        grid-row: 1;
-        position: sticky;
-        top: 12px;
-        max-height: calc(100vh - 100px);
-        overflow-y: auto;
-    }
-
-    body:has(#classCounters[style*="block"]) #backBtn {
-        position: fixed;
-        left: 12px;
-        right: 12px;
-        bottom: 12px;
-        width: auto;
-    }
+    body:has(#classCounters[style*="block"]) #result { grid-area: 1 / 1; max-width: none; }
+    body:has(#classCounters[style*="block"]) #side { grid-area: 1 / 2; position: sticky; top: var(--s3); max-height: calc(100vh - 96px); overflow-y: auto; }
+    body:has(#classCounters[style*="block"]) #backBtn { position: fixed; bottom: var(--s3); left: var(--s4); right: var(--s4); width: auto; max-width: none; }
 }
 
-/* ---- Phones ---- */
-@media (max-width: 480px) {
-    #result .list .icon-label { width: 96px; margin: 2px; }
-    #result .list .brawler-img { width: 96px; height: 80px; }
+@media (min-width: 601px) and (max-width: 899px) {
+    .list { --tile: 88px; }
+    .name { --tile: 104px; }
+    #side { --tile: 64px; }
 }
 
-.class-group {
-    display: flex;
-    flex-wrap: wrap;
-    align-items: flex-start;
-    max-width: 100%;
-    padding-right: 10px;
-    margin-right: 6px;
-    border-right: 3px solid var(--soft-border);
-}
-.class-group:last-child { border-right: none; }
-#side .class-group { justify-content: center; border: none; padding: 0; margin: 0; }
-
-/* =========================
-   EDGE TO EDGE
-   Paste at the very bottom of style.css
-========================= */
-body { padding: 0; gap: 2px; }
-#topUI:not(.hidden) { padding: 6px; }
-
-/* ---- Pictures touch each other ---- */
-.icon-label, .owned-tile,
-#result .list .icon-label, #side .icon-label { margin: 0; }
-.shared-columns, .list, .tier-row-icons, .mini-sources,
-#side .shared-columns { gap: 0; }
-.class-group, #side .class-group { margin: 0; padding: 0; border: none; }
-.img-wrap { display: block; }
-.brawler-img { display: block; border-radius: 0; }
-.tier-tag { margin: 0; border-radius: 0; }
-.list { padding: 0; line-height: 1; }
-
-/* No lifting on hover, so neighbours don't overlap */
-.icon-label:hover, .owned-tile:hover, .name .img-wrap:hover { transform: none; }
-
-/* Gold marker drawn inside the picture */
-.icon-label.best-pick .brawler-img {
-    box-shadow: none;
-    outline: 4px solid #ffd700;
-    outline-offset: -8px;
+@media (max-width: 600px) {
+    :root { --s4: 24px; --fs-xl: 20px; --control: 44px; }
+    .row { padding: var(--s2) 0; }
+    .browse-classes { display: grid; grid-template-columns: 1fr 1fr; }
+    .owned-actions .owned-action-btn { flex: 1; }
+    body { padding: var(--s3) var(--s2); }
+    .row { grid-template-columns: 1fr; gap: var(--s2); }
+    .name { position: static; justify-self: center; --tile: 80px; }
+    .list { --tile: calc((100vw - 52px) / 5); gap: var(--s2); }
+    .list .class-group { gap: var(--tile-gap); }
+    .info-modal-box { --tile: 64px; }
+    .tier-row-icons { --tile: 56px; gap: var(--s2); }
 }
 
-/* Badges stay inside their own picture */
-.risky-badge, .info-btn { right: 0; bottom: 0; }
-.unowned-badge { left: 0; bottom: 0; }
-
-/* ---- Less empty space around boxes ---- */
-#result { gap: 0; }
-.row {
-    gap: 4px;
-    padding: 0;
-    border: none;
-    border-bottom: 4px solid var(--accent);
-    border-radius: 0;
-    grid-template-columns: 140px 1fr;
-}
-.name { padding: 0; border: none; }
-.name .img-wrap { display: inline-block; }
-.unowned-btn { margin: 2px 0 0; border-radius: 0; }
-
-.shared-box, #side .shared-box { padding: 2px; border-radius: 0; box-shadow: none; }
-.browse-results { margin: 0; }
-#backBtn { bottom: 0; border-radius: 0; }
-
-/* ---- Bigger counters ---- */
-#result .list .icon-label { width: 144px; }
-#result .list .brawler-img { width: 144px; height: 120px; }
-
-@media (min-width: 900px) {
-    body:has(#classCounters[style*="block"]) {
-        grid-template-columns: minmax(0, 1fr) 230px;
-        gap: 2px;
-        padding: 0 0 48px;
-    }
-    body:has(#classCounters[style*="block"]) #side {
-        top: 0;
-        gap: 2px;
-        max-height: calc(100vh - 48px);
-    }
-    body:has(#classCounters[style*="block"]) #backBtn { left: 0; right: 0; bottom: 0; }
-}
-
-@media (max-width: 480px) {
-    .row { grid-template-columns: 1fr; }
-    #result .list .icon-label { width: 25%; }
-    #result .list .brawler-img { width: 100%; height: 76px; }
-    #result .class-group { width: 100%; }
+@media (prefers-reduced-motion: reduce) {
+    * { transition: none !important; animation: none !important; }
 }
