@@ -1,6 +1,7 @@
 /* =========================
    BRAWLER OWNED
    Just the list of brawler that I currently owned maxed out, that I keep changing every now and then.
+   Last brawler line minus 6 for total brawler count
 ========================= */
 
 const ownedBrawlers = new Set([ "rosa", 
@@ -68,5 +69,9 @@ const ownedBrawlers = new Set([ "rosa",
 	"cord",
 	"nori",
 	"sirius",
-	"jaeyong"
+	"jaeyong",
+	"gus",
+	"chester",
+	"glowbert",
+	"frogs"
 ].map(normalize));
